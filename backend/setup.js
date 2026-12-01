@@ -6,7 +6,7 @@ const mysql=require('mysql2/promise');
 async function setup(){
  const config=process.env.MYSQL_URL?new URL(process.env.MYSQL_URL):null;
  const nome=config?decodeURIComponent(config.pathname.slice(1)):(process.env.DB_NAME||'db_ecommerce');
- const c=await mysql.createConnection(config?{host:config.hostname,port:Number(config.port)||3306,user:decodeURIComponent(config.username),password:decodeURIComponent(config.password)}:{host:process.env.DB_HOST||'localhost',port:Number(process.env.DB_PORT)||3306,user:process.env.DB_USER||'root',password:process.env.DB_PASS??''});
+ const c=await mysql.createConnection(config?{host:config.hostname,port:Number(config.port)||3306,user:decodeURIComponent(config.username),password:decodeURIComponent(config.password)}:{host:process.env.DB_HOST||'localhost',port:Number(process.env.DB_PORT)||3306,user:process.env.DB_USER||'root',password:process.env.DB_PASS||'senai'});
  try{await c.query('CREATE DATABASE IF NOT EXISTS '+c.escapeId(nome)+' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');}finally{await c.end();}
  const db=require('./db/conn');try{await require('./estrutura')();await require('./seed')();console.log('Banco: '+nome+'\nLoja: http://localhost:'+(process.env.PORT||3000)+'\nPara criar acesso ao painel: npm run admin');}finally{await db.close();}
 }

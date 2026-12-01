@@ -1,4 +1,4 @@
-const ADMIN_API = 'http://localhost:3000/api';
+const ADMIN_API = window.BEYOUT_API_BASE || 'http://localhost:3000/api';
 const form = document.getElementById('adminLoginForm');
 const errorMessage = document.getElementById('loginError');
 const password = document.getElementById('senha');

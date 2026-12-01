@@ -6,37 +6,22 @@
 @token = COLE_SEU_TOKEN_JWT_AQUI
 
 # ──────────────────────────────────────────────────────────
-# 1. CADASTRO INICIAL DO ADMINISTRADOR
-# Execute antes do login. Permitido somente se ainda não existir ADMIN.
-# Se o administrador já estiver cadastrado, siga diretamente para o login.
-# ──────────────────────────────────────────────────────────
-
-### Cadastrar primeiro administrador
-POST {{base}}/usuarios
-Content-Type: application/json
-
-{
-    "nome": "Admin BE YOU",
-    "email": "admin@beyou.com",
-    "senha": "Admin123",
-    "telefone": "(48) 99999-0000",
-    "cpf": "11144477735",
-    "tipo_usuario": "ADMIN"
-}
-
-# ──────────────────────────────────────────────────────────
+# 1. PRIMEIRO ACESSO ADMINISTRATIVO
+# Na raiz do projeto, execute `npm run admin` e siga as perguntas do terminal.
+# A conta administrativa não pode ser criada pela rota pública de clientes.
+# ──────────────────────────────────────────
 # 🏥 SAÚDE DA API
 # ──────────────────────────────────────────────────────────
 
 ### Verificar se API está online
-GET http://localhost:3000
+GET http://localhost:3000/api/saude
 
 # ──────────────────────────────────────────────────────────
 # 🔐 AUTENTICAÇÃO
 # ──────────────────────────────────────────────────────────
 
 ### Login do administrador — copie o token da resposta para @token
-POST {{base}}/login
+POST {{base}}/admin/login
 Content-Type: application/json
 
 {
@@ -69,7 +54,16 @@ Content-Type: application/json
     "senha": "Senha123",
     "telefone": "(48) 99999-1234",
     "cpf": "529.982.247-25",
-    "identidade": "1234567"
+    "identidade": "1234567",
+    "endereco": {
+        "cep": "88010000",
+        "logradouro": "Rua Exemplo",
+        "numero": "100",
+        "complemento": "",
+        "bairro": "Centro",
+        "localidade": "Florianópolis",
+        "uf": "SC"
+    }
 }
 
 ###

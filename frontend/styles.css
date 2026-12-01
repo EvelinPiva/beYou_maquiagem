@@ -5297,3 +5297,40 @@ input:focus-visible {
 
 .pv-actions .btn-ghost { color: var(--ink); border: 1px solid #ccb0b0; background: transparent; }
 .pv-actions .btn-ghost:hover { background: #fff8; border-color: var(--magenta); }
+
+
+/* Em desktop, o hover da categoria atual prevalece sobre o foco deixado por um clique anterior. */
+@media (min-width: 861px) {
+  .nav-item:focus-within:not(:hover) .mega {
+    display: none;
+  }
+}
+/* Alternância das imagens do banner principal. */
+.hero-img {
+  transition: opacity 0.45s ease;
+}
+.hero-img.hero-img-trocando {
+  opacity: 0;
+}
+.hero-img.hero-imagem-promocao {
+  object-fit: cover;
+  object-position: center center;
+}
+
+
+
+
+
+.modal-wide {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+.form-row.cadastro-localidade {
+  grid-template-columns: 1fr 1fr 0.45fr;
+}
+
+@media (max-width: 520px) {
+  .form-row.cadastro-localidade {
+    grid-template-columns: 1fr;
+  }
+}

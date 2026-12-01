@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = window.BEYOUT_API_BASE || 'http://localhost:3000/api';
 
 document.addEventListener('DOMContentLoaded', () => {
   initZoomProdutos();
@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAuth();
   initBusca();
   initNewsletter();
+  initHeroRotation();
   initConteudo();
   initCatalogo();
   initPromocoes();
@@ -534,6 +535,32 @@ function initAuth() {
     });
   }
 
+  const cadCep = document.getElementById('cadCEP');
+  const cadCepHint = document.getElementById('cadCepHint');
+  let consultaCepCadastro = 0;
+  if (cadCep) cadCep.addEventListener('input', async (event) => {
+    let cep = event.target.value.replace(/\D/g, '').slice(0, 8);
+    if (cep.length > 5) cep = cep.slice(0, 5) + '-' + cep.slice(5);
+    event.target.value = cep;
+    const digitos = cep.replace(/\D/g, '');
+    if (digitos.length !== 8) { if (cadCepHint) cadCepHint.textContent = ''; return; }
+    const consultaAtual = ++consultaCepCadastro;
+    if (cadCepHint) { cadCepHint.textContent = 'Buscando CEP...'; cadCepHint.className = 'field-hint'; }
+    try {
+      const resposta = await fetch(`https://viacep.com.br/ws/${digitos}/json/`);
+      const dados = await resposta.json();
+      if (consultaAtual !== consultaCepCadastro) return;
+      if (!resposta.ok || dados.erro) throw new Error('CEP não encontrado.');
+      document.getElementById('cadLogradouro').value = dados.logradouro || '';
+      document.getElementById('cadBairro').value = dados.bairro || '';
+      document.getElementById('cadLocalidade').value = dados.localidade || '';
+      document.getElementById('cadUF').value = dados.uf || '';
+      if (cadCepHint) { cadCepHint.textContent = 'Endereço localizado. Complete o número.'; cadCepHint.className = 'field-hint ok'; }
+      document.getElementById('cadNumero').focus();
+    } catch (err) {
+      if (cadCepHint) { cadCepHint.textContent = err.message || 'Não foi possível consultar o CEP.'; cadCepHint.className = 'field-hint err'; }
+    }
+  });
   const formCadastro = document.getElementById('formCadastro');
   if (formCadastro) {
     formCadastro.addEventListener('submit', async (e) => {
@@ -545,6 +572,18 @@ function initAuth() {
       const senha = document.getElementById('cadSenha').value;
       const identidade = document.getElementById('cadIdentidade').value;
       const erroEl = document.getElementById('erroCadastro');
+      const enderecoCadastro = {
+        cep: document.getElementById('cadCEP').value.replace(/\D/g, ''),
+        logradouro: document.getElementById('cadLogradouro').value.trim(),
+        numero: document.getElementById('cadNumero').value.trim(),
+        bairro: document.getElementById('cadBairro').value.trim(),
+        localidade: document.getElementById('cadLocalidade').value.trim(),
+        uf: document.getElementById('cadUF').value.trim().toUpperCase()
+      };
+      if (!enderecoCadastro.cep || !enderecoCadastro.logradouro || !enderecoCadastro.numero || !enderecoCadastro.bairro || !enderecoCadastro.localidade || !enderecoCadastro.uf) {
+        erroEl.textContent = 'Preencha o endereço completo para criar sua conta.';
+        return;
+      }
 
       if (!validaCpfClient(cpf)) {
         erroEl.textContent = 'Corrija o CPF antes de continuar.';
@@ -554,7 +593,18 @@ function initAuth() {
         const res = await fetch(`${API_BASE}/usuarios`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nome, email, cpf, telefone, senha, identidade })
+          body: JSON.stringify({
+            nome, email, cpf, telefone, senha, identidade,
+            endereco: {
+              cep: document.getElementById('cadCEP').value.replace(/\D/g, ''),
+              logradouro: document.getElementById('cadLogradouro').value,
+              numero: document.getElementById('cadNumero').value,
+              complemento: document.getElementById('cadComplemento').value,
+              bairro: document.getElementById('cadBairro').value,
+              localidade: document.getElementById('cadLocalidade').value,
+              uf: document.getElementById('cadUF').value.toUpperCase()
+            }
+          })
         });
         const data = await res.json();
         if (res.ok) {
@@ -615,6 +665,40 @@ function carregarConteudo() {
   return conteudoPromise;
 }
 
+function initHeroRotation() {
+  const imagem = document.querySelector('.hero-img');
+  if (!imagem || imagem.dataset.rotacaoIniciada) return;
+
+  imagem.dataset.rotacaoIniciada = 'true';
+  const slides = [
+    { src: '../img/EVELIN.png', alt: 'Evelin Piva segurando batom vermelho BE YOU' },
+    { src: '../img/promocao.webp', alt: 'Primer Efeito Filtro BE YOU em promoção' }
+  ];
+  slides.forEach(slide => { const preload = new Image(); preload.src = slide.src; });
+  let atual = 0;
+
+  window.setInterval(() => {
+    imagem.classList.add('hero-img-trocando');
+    window.setTimeout(() => {
+      atual = (atual + 1) % slides.length;
+      imagem.src = slides[atual].src;
+      imagem.alt = slides[atual].alt;
+      imagem.classList.toggle('hero-imagem-promocao', atual === 1);
+      const emPromocao = atual === 1;
+      const etiqueta = document.getElementById('heroEtiqueta');
+      const chamada = document.getElementById('heroEtiquetaChamada');
+      const titulo = document.getElementById('heroEtiquetaTitulo');
+      const detalhe = document.getElementById('heroEtiquetaTom');
+      if (etiqueta) etiqueta.href = emPromocao
+        ? 'produto.html?busca=Primer%20Efeito%20Filtro'
+        : 'produto.html?busca=Batom%20Velvet%20Matte&tom=Vermelho%20Paix%C3%A3o';
+      if (chamada) chamada.textContent = emPromocao ? 'OFERTA ESPECIAL' : 'Ela está usando';
+      if (titulo) titulo.textContent = emPromocao ? 'PRIMER EM PROMOÇÃO' : 'Batom Velvet Matte';
+      if (detalhe) detalhe.textContent = emPromocao ? 'Primer Efeito Filtro' : 'Vermelho Paixão';
+      imagem.classList.remove('hero-img-trocando');
+    }, 450);
+  }, 5000);
+}
 async function initConteudo() {
   if (!document.querySelector('[data-conteudo], [data-conteudo-src], [data-conteudo-href]')) return;
   const conteudo = await carregarConteudo();
@@ -1100,15 +1184,23 @@ async function initProdutoPagina() {
   const raiz = document.getElementById('produtoPagina');
   if (!raiz) return;
 
-  const id = new URLSearchParams(location.search).get('id');
+  const paramsProduto = new URLSearchParams(location.search);
+  const id = paramsProduto.get('id');
+  const buscaProduto = paramsProduto.get('busca');
   const mostrarErro = (msg) => {
     raiz.innerHTML = `<div class="vitrine-aviso erro"><p>${esc(msg)}</p><a href="index.html#catalogo" class="btn btn-primary">Ver todos os produtos</a></div>`;
   };
-  if (!id) { mostrarErro('Produto não informado.'); return; }
+  if (!id && !buscaProduto) { mostrarErro('Produto não informado.'); return; }
 
   let produto;
   try {
-    produto = await apiGet(`/produtos/${encodeURIComponent(id)}`);
+    if (id) {
+      produto = await apiGet(`/produtos/${encodeURIComponent(id)}`);
+    } else {
+      const encontrados = await apiGet(`/produtos/buscar?nome=${encodeURIComponent(buscaProduto)}`);
+      produto = encontrados.find(p => normalizar(p.nome) === normalizar(buscaProduto)) || encontrados[0];
+      if (!produto) throw new Error('Produto não encontrado.');
+    }
   } catch (err) {
     mostrarErro('Produto não encontrado.');
     return;
@@ -1260,6 +1352,12 @@ async function initProdutoPagina() {
       if (foto) foto.alt = `${produto.nome} — ${tom.nome}`;
     });
   });
+
+  const tomUrl = paramsProduto.get('tom');
+  if (tomUrl) {
+    const indiceTom = escolhiveis.findIndex(t => normalizar(t.nome) === normalizar(tomUrl));
+    if (indiceTom >= 0) raiz.querySelector(`.pm-swatch[data-tom="${indiceTom}"]`)?.click();
+  }
 
   // Quantidade
   let qtd = 1;

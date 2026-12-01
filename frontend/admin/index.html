@@ -486,6 +486,7 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
+<script src="../api-config.js?v=1"></script>
 </head>
 <body class="sem-sessao">
 
@@ -1062,7 +1063,7 @@
    O painel tem sessão própria (adminToken/adminUsuario), separada
    da sessão de cliente da loja (token/usuario).
    ============================================================ */
-const API = 'http://localhost:3000/api';
+const API = window.BEYOUT_API_BASE || 'http://localhost:3000/api';
 const CHAVE_TOKEN = 'adminToken';
 const CHAVE_USUARIO = 'adminUsuario';
 

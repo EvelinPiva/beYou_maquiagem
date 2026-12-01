@@ -5,8 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BE YOU — Maquiagem</title>
-<meta name="description" content="BE YOU Maquiagem — rosto, lábios, olhos, sobrancelhas e paletas com tonalidades para todo tipo de pele.">
-<link rel="stylesheet" href="styles.css?v=zoom-produto">
+
+<script src="api-config.js?v=final-1"></script>
+<link rel="stylesheet" href="styles.css?v=final-1">
 </head>
 <body>
 
@@ -229,16 +230,16 @@
     </div>
 
     <div class="hero-showcase">
-      <img src="../img/EVELIN.png" alt="Evelin Piva segurando batom vermelho BE YOU" class="hero-img" data-conteudo-src="hero_imagem" data-conteudo-alt="hero_imagem_alt">
+      <img src="../img/EVELIN.png" alt="Evelin Piva segurando batom vermelho BE YOU" class="hero-img">
     </div>
 
     <!-- Etiqueta do produto que a modelo está usando -->
-    <a class="hero-etiqueta" href="index.html?busca=Velvet#catalogo">
+    <a class="hero-etiqueta" id="heroEtiqueta" href="produto.html?busca=Batom%20Velvet%20Matte&amp;tom=Vermelho%20Paix%C3%A3o">
       <span class="hero-etiqueta-cor" aria-hidden="true"></span>
       <span class="hero-etiqueta-texto">
-        <small>Ela está usando</small>
-        <strong>Batom Velvet Matte</strong>
-        <span>Vermelho Paixão</span>
+        <small id="heroEtiquetaChamada">Ela está usando</small>
+        <strong id="heroEtiquetaTitulo">Batom Velvet Matte</strong>
+        <span id="heroEtiquetaTom">Vermelho Paixão</span>
       </span>
       <span class="hero-etiqueta-seta" aria-hidden="true">→</span>
     </a>
@@ -509,6 +510,19 @@
         <input type="text" id="cadIdentidade" placeholder="Número do RG">
       </div>
     </div>
+    <div class="form-row">
+      <div class="form-group"><label for="cadCEP">CEP *</label><input type="text" id="cadCEP" placeholder="00000-000" maxlength="9" required autocomplete="postal-code"><span class="field-hint" id="cadCepHint" aria-live="polite"></span></div>
+      <div class="form-group"><label for="cadNumero">Número *</label><input type="text" id="cadNumero" placeholder="123" maxlength="12" required autocomplete="address-line2"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label for="cadLogradouro">Rua *</label><input type="text" id="cadLogradouro" placeholder="Rua das Flores" maxlength="70" required autocomplete="address-line1"></div>
+      <div class="form-group"><label for="cadComplemento">Complemento</label><input type="text" id="cadComplemento" placeholder="Apto, bloco..." maxlength="100"></div>
+    </div>
+    <div class="form-row cadastro-localidade">
+      <div class="form-group"><label for="cadBairro">Bairro *</label><input type="text" id="cadBairro" required autocomplete="address-level3"></div>
+      <div class="form-group"><label for="cadLocalidade">Cidade *</label><input type="text" id="cadLocalidade" required autocomplete="address-level2"></div>
+      <div class="form-group"><label for="cadUF">UF *</label><input type="text" id="cadUF" maxlength="2" placeholder="SC" required autocomplete="address-level1"></div>
+    </div>
     <p class="form-erro" id="erroCadastro"></p>
     <button type="submit" class="btn btn-primary w-full" id="btnCadastroSubmit">Criar conta</button>
   </form>
@@ -563,6 +577,6 @@
   </div>
 </div>
 
-<script src="app.js?v=zoom-produto"></script>
+<script src="app.js?v=final-1"></script>
 </body>
 </html>

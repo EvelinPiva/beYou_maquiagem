@@ -1,4 +1,4 @@
-const API_CONTA = 'http://localhost:3000/api';
+const API_CONTA = window.BEYOUT_API_BASE || 'http://localhost:3000/api';
 const tokenConta = localStorage.getItem('token');
 let usuarioConta = null;
 const $ = id => document.getElementById(id);
