@@ -85,6 +85,7 @@ router.delete('/categorias/:id', auth, isAdmin, categoriaCtrl.deletar)
 router.post('/produtos', auth, isAdmin, produtoCtrl.criar)
 router.put('/produtos/:id', auth, isAdmin, produtoCtrl.atualizar)
 router.patch('/produtos/:id', auth, isAdmin, produtoCtrl.atualizarParcial)
+router.delete('/produtos/:id/excluir', auth, isAdmin, produtoCtrl.excluir)
 router.delete('/produtos/:id', auth, isAdmin, produtoCtrl.deletar)
 
 // Estoque (admin)

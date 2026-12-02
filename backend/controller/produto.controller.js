@@ -1,5 +1,5 @@
 const { Op } = require('sequelize')
-const { Produto, Categoria, Estoque } = require('../models/rel')
+const { Produto, Categoria, Estoque, ItemPedido } = require('../models/rel')
 
 // Campos que o admin pode gravar em um produto
 const CAMPOS_EDITAVEIS = ['idCategoria', 'nome', 'rotulo', 'descricao', 'historia', 'preco', 'preco_antigo', 'imagem_url', 'imagens', 'tons', 'icone_svg', 'ativo']
@@ -257,4 +257,29 @@ async function deletar(req, res) {
     }
 }
 
-module.exports = { listar, listarTodos, buscar, buscarPorId, criar, atualizar, atualizarParcial, deletar }
+async function excluir(req, res) {
+    const transaction = await Produto.sequelize.transaction()
+    try {
+        const produto = await Produto.findByPk(req.params.id, { transaction })
+        if (!produto) {
+            await transaction.rollback()
+            return res.status(404).json({ erro: 'Produto n\u00e3o encontrado.' })
+        }
+        const itemPedido = await ItemPedido.findOne({ where: { idProduto: produto.codProduto }, transaction })
+        if (itemPedido) {
+            await transaction.rollback()
+            return res.status(409).json({ erro: 'Este produto est\u00e1 vinculado a pedidos e n\u00e3o pode ser exclu\u00eddo. Inative-o para remov\u00ea-lo da loja.' })
+        }
+        await Estoque.destroy({ where: { idProduto: produto.codProduto }, transaction })
+        await produto.destroy({ transaction })
+        await transaction.commit()
+        return res.status(200).json({ mensagem: 'Produto exclu\u00eddo permanentemente.' })
+    } catch (err) {
+        if (!transaction.finished) await transaction.rollback()
+        if (err.name === 'SequelizeForeignKeyConstraintError') return res.status(409).json({ erro: 'Este produto possui registros vinculados e n\u00e3o pode ser exclu\u00eddo.' })
+        console.error('Erro ao excluir produto:', err)
+        return res.status(500).json({ erro: 'Erro interno no servidor.' })
+    }
+}
+
+module.exports = { listar, listarTodos, buscar, buscarPorId, criar, atualizar, atualizarParcial, deletar, excluir }
